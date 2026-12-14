@@ -1,10 +1,11 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { createPortal } from 'react-dom';
 import { Head, Link } from '@inertiajs/react';
 import {
     Search, Scale, FileText, Gavel, Megaphone, ClipboardList,
     BookMarked, FileSearch, Handshake, Download, Eye, Calendar,
     ArrowRight, Users, Play, ExternalLink,
-    Phone, Mail, X, ZoomIn, Quote
+    Phone, Mail, X, ZoomIn, Quote, ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { PageProps } from '@/types';
 import PublicLayout from '@/Layouts/PublicLayout';
@@ -622,23 +623,127 @@ function NewsSection({ news, variant = 'classic' }: { news: any[], variant?: 'cl
 /* ------------------------------------------------------------------ */
 function InfografisSection({ items, variant = 'classic' }: { items: any[], variant?: 'classic' | 'modern' }) {
     const themeColor = getThemeColor(variant);
-    const [selectedImg, setSelectedImg] = useState<string | null>(null);
+    const [selectedItem, setSelectedItem] = useState<{ image: string; title?: string } | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const sectionRef = useRef<HTMLElement | null>(null);
+
+    const ITEMS_PER_PAGE = 10;
+    const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+
+    useEffect(() => {
+        if (currentPage > totalPages) {
+            setCurrentPage(totalPages);
+        }
+    }, [currentPage, totalPages]);
+
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const paginatedItems = items.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+    const goToPage = (page: number) => {
+        const nextPage = Math.min(Math.max(1, page), totalPages);
+        if (nextPage === currentPage) return;
+        setCurrentPage(nextPage);
+        sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const pageNumbers: (number | 'ellipsis')[] = [];
+    if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) {
+            pageNumbers.push(i);
+        }
+    } else {
+        pageNumbers.push(1);
+        if (currentPage > 3) pageNumbers.push('ellipsis');
+        const startPage = Math.max(2, currentPage - 1);
+        const endPage = Math.min(totalPages - 1, currentPage + 1);
+        for (let i = startPage; i <= endPage; i++) {
+            pageNumbers.push(i);
+        }
+        if (currentPage < totalPages - 2) pageNumbers.push('ellipsis');
+        pageNumbers.push(totalPages);
+    }
+
+    useEffect(() => {
+        if (!selectedItem) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setSelectedItem(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [selectedItem]);
+
+    const lightboxModal = (
+        <AnimatePresence>
+            {selectedItem && (
+                <motion.div
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                    className="fixed inset-0 h-[100dvh] z-[9999] bg-slate-950/95 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6 overflow-y-auto"
+                    onClick={() => setSelectedItem(null)}
+                >
+                    <div className="flex items-center justify-between gap-4 max-w-6xl w-full mx-auto shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <p className="text-white text-sm sm:text-base font-semibold line-clamp-1">
+                            {selectedItem.title || 'Infografis Hukum'}
+                        </p>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <a
+                                href={selectedItem.image}
+                                target="_blank"
+                                rel="noreferrer"
+                                download
+                                className="px-3.5 py-2 bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-bold rounded-lg inline-flex items-center gap-1.5 transition-colors"
+                            >
+                                <Download className="h-4 w-4" />
+                                Unduh
+                            </a>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedItem(null)}
+                                aria-label="Tutup"
+                                className="h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex-1 min-h-0 flex items-center justify-center py-3 sm:py-4" onClick={(e) => e.stopPropagation()}>
+                        <motion.img
+                            initial={{ scale: 0.94, y: 12 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.94, y: 12 }}
+                            src={selectedItem.image}
+                            alt={selectedItem.title || 'Infografis Hukum'}
+                            className="max-h-[82dvh] max-w-[92vw] w-auto h-auto object-contain rounded-lg shadow-2xl"
+                        />
+                    </div>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
 
     return (
-        <section className="py-16 bg-white">
+        <section ref={sectionRef} className="py-16 bg-white">
             <div className="max-w-7xl mx-auto px-6">
-                <div className="flex items-end justify-between mb-10">
+                <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
                     <div>
                         <p className="text-sm font-bold uppercase tracking-widest mb-1" style={{ color: themeColor }}>Media</p>
                         <h2 className="text-3xl font-bold text-[#1e293b]">Infografis Hukum</h2>
                     </div>
+                    {totalPages > 1 && (
+                        <p className="text-xs font-medium text-slate-500">
+                            Menampilkan {startIndex + 1}-{Math.min(startIndex + ITEMS_PER_PAGE, items.length)} dari {items.length} infografis
+                        </p>
+                    )}
                 </div>
                 
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    {items.map((item) => (
+                    {paginatedItems.map((item) => (
                         <div key={item.id} 
-                            onClick={() => setSelectedImg(item.image)}
-                            className="group relative aspect-[3/4] bg-slate-100 rounded-xl overflow-hidden cursor-zoom-in border border-slate-200">
+                            onClick={() => setSelectedItem({ image: item.image, title: item.title })}
+                            className="group relative aspect-[5/7] bg-slate-100 rounded-xl overflow-hidden cursor-zoom-in border border-slate-200">
                             <img 
                                 src={item.image} 
                                 alt={item.title} 
@@ -659,26 +764,60 @@ function InfografisSection({ items, variant = 'classic' }: { items: any[], varia
                         </div>
                     ))}
                 </div>
+
+                {totalPages > 1 && (
+                    <nav aria-label="Paginasi Infografis Hukum" className="mt-10 flex items-center justify-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() => goToPage(currentPage - 1)}
+                            disabled={currentPage === 1}
+                            aria-label="Halaman sebelumnya"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <ChevronLeft className="h-4 w-4" />
+                        </button>
+
+                        {pageNumbers.map((page, index) =>
+                            page === 'ellipsis' ? (
+                                <span
+                                    key={`ellipsis-${index}`}
+                                    className="inline-flex h-10 w-8 items-center justify-center text-sm font-medium text-slate-400"
+                                >
+                                    ...
+                                </span>
+                            ) : (
+                                <button
+                                    key={page}
+                                    type="button"
+                                    onClick={() => goToPage(page)}
+                                    aria-current={page === currentPage ? 'page' : undefined}
+                                    className={`inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-lg border px-3 text-sm font-semibold transition-colors ${
+                                        page === currentPage
+                                            ? 'border-transparent text-white'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                    }`}
+                                    style={page === currentPage ? { backgroundColor: themeColor } : undefined}
+                                >
+                                    {page}
+                                </button>
+                            )
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => goToPage(currentPage + 1)}
+                            disabled={currentPage === totalPages}
+                            aria-label="Halaman berikutnya"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <ChevronRight className="h-4 w-4" />
+                        </button>
+                    </nav>
+                )}
             </div>
 
-            {/* Lightbox */}
-            <AnimatePresence>
-                {selectedImg && (
-                    <motion.div 
-                        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[100] bg-[#1e293b]/95 backdrop-blur-sm flex items-center justify-center p-6"
-                        onClick={() => setSelectedImg(null)}
-                    >
-                        <button className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors">
-                            <X className="h-8 w-8" />
-                        </button>
-                        <motion.img 
-                            initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
-                            src={selectedImg} className="max-w-full max-h-full rounded-lg shadow-2xl" 
-                        />
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {/* Lightbox rendered in body portal to avoid layout navbar overlap */}
+            {typeof document !== 'undefined' ? createPortal(lightboxModal, document.body) : null}
         </section>
     );
 }

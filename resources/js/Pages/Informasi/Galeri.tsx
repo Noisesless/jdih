@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Head } from '@inertiajs/react';
 import PublicLayout from '@/Layouts/PublicLayout';
 import PageHeader from '@/Components/PageHeader';
@@ -74,21 +75,21 @@ export default function Galeri({ items = [] }: { items?: any[] }) {
             </section>
 
             {/* Lightbox */}
-            {selected && (
-                <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" onClick={() => setSelected(null)}>
-                    <div className="bg-white rounded-xl max-w-4xl w-full overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
-                        <div className="relative bg-slate-900 min-h-[300px] flex items-center justify-center">
+            {selected && typeof document !== 'undefined' && createPortal(
+                <div className="fixed inset-0 h-[100dvh] bg-black/90 z-[9999] flex items-center justify-center p-4" onClick={() => setSelected(null)}>
+                    <div className="bg-white rounded-xl max-w-4xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl" onClick={e => e.stopPropagation()}>
+                        <div className="relative bg-slate-900 min-h-[240px] flex-1 min-h-0 flex items-center justify-center overflow-auto">
                             <img 
                                 src={selected.image} 
                                 alt={selected.title} 
-                                className="max-w-full max-h-[70vh] object-contain"
+                                className="max-w-full max-h-[75dvh] w-auto h-auto object-contain"
                             />
                             <button onClick={() => setSelected(null)}
                                 className="absolute top-4 right-4 h-10 w-10 bg-black/50 hover:bg-black/80 rounded-full flex items-center justify-center text-white transition-colors">
                                 <X className="h-6 w-6" />
                             </button>
                         </div>
-                        <div className="p-6 bg-white">
+                        <div className="p-6 bg-white shrink-0">
                             <h3 className="text-lg font-bold text-[#1e293b]">{selected.title}</h3>
                             <div className="flex items-center gap-2 mt-2">
                                 <span className="text-xs font-bold px-2 py-1 bg-teal-50 text-[#0d9488] rounded">
@@ -102,7 +103,8 @@ export default function Galeri({ items = [] }: { items?: any[] }) {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </PublicLayout>
     );
