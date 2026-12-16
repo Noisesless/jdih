@@ -69,6 +69,7 @@ const NAV_ITEMS = [
                 href: '#',
                 children: [
                     { label: 'Propemperbup', href: '/propemperbup' },
+                    { label: 'Propemperda', href: '/propemperda' },
                 ]
             },
             { label: 'Naskah Akademik', href: '/naskah-akademik' },

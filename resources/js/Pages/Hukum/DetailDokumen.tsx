@@ -474,7 +474,7 @@ export default function DetailDokumen({ document, category, popular = [] }: Docu
                                                             </h5>
                                                             <div className="grid gap-3">
                                                                 {document.related.map((doc: any) => {
-                                                                    const relationType = (doc as any).pivot?.relation_type || 'Mencabut';
+                                                                    const relationType = doc.relation_type || (doc as any).pivot?.relation_type || 'Terkait';
                                                                     return (
                                                                     <Link 
                                                                         key={doc.id}
@@ -501,7 +501,14 @@ export default function DetailDokumen({ document, category, popular = [] }: Docu
                                                             </h5>
                                                             <div className="grid gap-3">
                                                                 {document.referenced_by.map((doc: any) => {
-                                                                    const relationType = (doc as any).pivot?.relation_type || 'Mencabut';
+                                                                    const rawType = (doc.relation_type || (doc as any).pivot?.relation_type || '').trim();
+                                                                    const passiveMap: Record<string, string> = {
+                                                                        'Mencabut': 'Dicabut Oleh',
+                                                                        'Mengubah': 'Diubah Oleh',
+                                                                        'Mencabut Sebagian': 'Dicabut Sebagian Oleh',
+                                                                        'Mengubah Sebagian': 'Diubah Sebagian Oleh',
+                                                                    };
+                                                                    const relationType = passiveMap[rawType] || rawType || 'Terkait';
                                                                     return (
                                                                     <Link 
                                                                         key={doc.id}

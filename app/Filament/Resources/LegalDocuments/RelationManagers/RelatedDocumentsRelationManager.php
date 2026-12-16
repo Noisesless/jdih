@@ -10,11 +10,13 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DetachAction;
 use Filament\Actions\DetachBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class RelatedDocumentsRelationManager extends RelationManager
 {
@@ -27,6 +29,16 @@ class RelatedDocumentsRelationManager extends RelationManager
 
     protected static ?string $title = 'Dokumen Terkait (Mencabut/Mengubah)';
 
+    private static function relationTypeOptions(): array
+    {
+        return [
+            'Mencabut' => 'Mencabut',
+            'Mengubah' => 'Mengubah',
+            'Mencabut Sebagian' => 'Mencabut Sebagian',
+            'Mengubah Sebagian' => 'Mengubah Sebagian',
+        ];
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema
@@ -34,10 +46,11 @@ class RelatedDocumentsRelationManager extends RelationManager
                 TextInput::make('title')
                     ->disabled()
                     ->columnSpanFull(),
-                TextInput::make('relation_type')
+                Select::make('relation_type')
                     ->label('Tipe Hubungan')
+                    ->options(self::relationTypeOptions())
                     ->required()
-                    ->placeholder('Contoh: Mencabut, Mengubah, Mencabut Sebagian'),
+                    ->native(false),
             ]);
     }
 
@@ -49,7 +62,11 @@ class RelatedDocumentsRelationManager extends RelationManager
                 TextColumn::make('relation_type')
                     ->label('Tipe Hubungan')
                     ->badge()
-                    ->color('info')
+                    ->color(fn (?string $state): string => match (true) {
+                        str_contains(strtolower((string) $state), 'cabut') => 'danger',
+                        str_contains(strtolower((string) $state), 'ubah')  => 'warning',
+                        default                                            => 'info',
+                    })
                     ->sortable(),
                 TextColumn::make('document_number')
                     ->label('Nomor')
@@ -69,13 +86,15 @@ class RelatedDocumentsRelationManager extends RelationManager
             ])
             ->headerActions([
                 AttachAction::make()
+                    ->recordSelectOptionsQuery(fn (Builder $query) => $query->where('legal_documents.id', '!=', $this->getOwnerRecord()->getKey()))
                     ->form(fn (AttachAction $action): array => [
                         $action->getRecordSelect(),
-                        TextInput::make('relation_type')
+                        Select::make('relation_type')
                             ->label('Tipe Hubungan')
+                            ->options(self::relationTypeOptions())
                             ->required()
                             ->default('Mencabut')
-                            ->placeholder('Mencabut / Mengubah / Diubah Oleh'),
+                            ->native(false),
                     ])
                     ->preloadRecordSelect(),
             ])

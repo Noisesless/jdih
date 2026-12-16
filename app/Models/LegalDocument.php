@@ -179,6 +179,10 @@ class LegalDocument extends Model
             'number' => $doc->document_number,
             'year' => $doc->year,
             'title' => $doc->title,
+            'relation_type' => $doc->pivot?->relation_type,
+            'pivot' => [
+                'relation_type' => $doc->pivot?->relation_type,
+            ],
         ]);
     }
 
@@ -196,6 +200,10 @@ class LegalDocument extends Model
             'number' => $doc->document_number,
             'year' => $doc->year,
             'title' => $doc->title,
+            'relation_type' => $doc->pivot?->relation_type,
+            'pivot' => [
+                'relation_type' => $doc->pivot?->relation_type,
+            ],
         ]);
     }
 }
