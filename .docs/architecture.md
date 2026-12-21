@@ -45,8 +45,8 @@ graph TD
   - **Halaman Khusus Mobile Terintegrasi**:
     - `Mobile/ProdukHukumDesa.tsx`: Antarmuka mobile integrasi 63 OpenSID dengan filter kecamatan, desa, kategori, pencarian, dan tombol aksi terpadu *"Lihat / Unduh"*.
     - `Mobile/InfoJdih.tsx`: Pusat profil lembaga mobile dengan accordion expandable interaktif (Visi Misi, Dasar Hukum, Tupoksi, SOP).
-    - `Mobile/Statistik.tsx`: Visualisasi tren data dan volume dokumen regulasi via Recharts (kontainer `h-[340px]`, offset `bottom: 65px`, toggle filter Top 8/Semua, `minPointSize=4`) serta card statistik pengunjung.
-    - `Statistik.tsx` (Desktop): Visualisasi komprehensif produk hukum ditambah card metrik pengunjung portal (Hari Ini, Bulan Ini, Total Kunjungan, Dokumen Dibaca, dan Live Online status).
+    - `Mobile/Statistik.tsx`: Visualisasi tren data dan volume dokumen regulasi via Recharts (kontainer `h-[340px]`, offset `bottom: 65px`, toggle filter Top 8/Semua, `minPointSize=4`), card status keberlakuan PUU (`Berlaku`, `Tidak Berlaku`, `Dicabut`), serta card statistik pengunjung.
+    - `Statistik.tsx` (Desktop): Visualisasi komprehensif produk hukum, card status keberlakuan PUU (`Berlaku`, `Tidak Berlaku`, `Dicabut` tertaut ke filter `/katalog?status=...`), ditambah card metrik pengunjung portal (Hari Ini, Bulan Ini, Total Kunjungan, Dokumen Dibaca, dan Live Online status).
   - **Progressive Web App (PWA)**: Dilengkapi Service Worker (`public/sw.js`) dan manifest standalone (`public/manifest.json`).
 - **Styling**: Tailwind CSS dengan variasi tema modern sivik Teal `#0d9488`, typography Figtree, dan responsivitas laptop (1366×768 / scaling 125%) hingga ponsel (Android 3M: 360px, 393px, 412px).
 - **Admin Panel**: Filament v3 yang terintegrasi secara modular dengan Form Builder, Table Builder, Notification, dan Actions.

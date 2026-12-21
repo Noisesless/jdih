@@ -123,5 +123,5 @@ integrasi_sync = "LegalDecision terpublikasi ikut diekspos di /integrasi/ dengan
 [FASE_STATUS]
 active_fase = "Fase 7 (Audit Keamanan Selesai & Stabilisasi Dependensi)"
 security_audit = "OWASP Top 10:2025 Audit selesai (.docs/security-audit.md). VULN-001, VULN-003, VULN-004, VULN-006 resolved. Audit Komentar Katalog Aman (SP-002, SP-008, SP-022, SP-024). Insiden Lockout 429 tuntas termitigasi."
-recent_fixes = "Paginasi 10 infografis/hal (7cf2d60), fix pivot relation_type + Select admin + menu Propemperda (c976bfe), fix HTTP 500 /statistik route:cache via StatistikController (49ef926)"
+recent_fixes = "Paginasi 10 infografis/hal (7cf2d60), fix pivot relation_type + Select admin + menu Propemperda (c976bfe), fix HTTP 500 /statistik route:cache via StatistikController (49ef926), statistik status keberlakuan PUU (ce2d623)"
 pending_task = "Sinkronisasi 179 regulasi tanpa relasi"
