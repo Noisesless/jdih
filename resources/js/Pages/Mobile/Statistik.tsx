@@ -14,6 +14,10 @@ import {
     BookOpen,
     Activity,
     Layers,
+    Scale,
+    CheckCircle2,
+    AlertCircle,
+    Ban,
 } from 'lucide-react';
 import {
     BarChart,
@@ -39,12 +43,19 @@ interface VisitorStats {
     online: number;
 }
 
+interface StatusStats {
+    berlaku: number;
+    tidak_berlaku: number;
+    dicabut: number;
+}
+
 interface Props {
     dataJenis: any[];
     dataTahun: any[];
     dataPie: any[];
     total: number;
     ikmScore: number;
+    statusStats?: StatusStats;
     visitorStats?: VisitorStats;
 }
 
@@ -69,8 +80,37 @@ export default function MobileStatistik({
     dataPie = [],
     total = 0,
     ikmScore = 0,
+    statusStats,
     visitorStats,
 }: Props) {
+    const statusTotal =
+        (statusStats?.berlaku ?? 0) +
+        (statusStats?.tidak_berlaku ?? 0) +
+        (statusStats?.dicabut ?? 0);
+
+    const statusItems = [
+        {
+            label: 'Berlaku',
+            value: statusStats?.berlaku ?? 0,
+            icon: CheckCircle2,
+            iconColor: 'text-emerald-600',
+            badgeBg: 'bg-emerald-50 text-emerald-700',
+        },
+        {
+            label: 'Tidak Berlaku',
+            value: statusStats?.tidak_berlaku ?? 0,
+            icon: AlertCircle,
+            iconColor: 'text-amber-600',
+            badgeBg: 'bg-amber-50 text-amber-700',
+        },
+        {
+            label: 'Dicabut',
+            value: statusStats?.dicabut ?? 0,
+            icon: Ban,
+            iconColor: 'text-rose-600',
+            badgeBg: 'bg-rose-50 text-rose-700',
+        },
+    ];
     const [filterMode, setFilterMode] = useState<'top8' | 'all'>('top8');
 
     // Sanitasi dan format data untuk bar chart
@@ -133,6 +173,45 @@ export default function MobileStatistik({
                                 Skor IKM
                             </p>
                         </div>
+                    </div>
+                </div>
+
+                {/* Card Status Keberlakuan PUU */}
+                <div className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm space-y-4">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 bg-teal-50 rounded-xl flex items-center justify-center">
+                            <Scale className="h-4 w-4 text-[#0d9488]" />
+                        </div>
+                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-800">
+                            Status Keberlakuan PUU
+                        </h3>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5">
+                        {statusItems.map((item) => {
+                            const pct = statusTotal > 0 ? ((item.value / statusTotal) * 100).toFixed(1) : '0.0';
+                            return (
+                                <div
+                                    key={item.label}
+                                    className="bg-slate-50/80 px-4 py-3 rounded-2xl border border-slate-100 flex items-center justify-between gap-3"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <item.icon className={`h-4 w-4 ${item.iconColor} shrink-0`} />
+                                        <div>
+                                            <p className="text-lg font-black text-slate-900 leading-tight">
+                                                {item.value.toLocaleString('id-ID')}
+                                            </p>
+                                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                                                {item.label}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${item.badgeBg} shrink-0`}>
+                                        {pct}%
+                                    </span>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 

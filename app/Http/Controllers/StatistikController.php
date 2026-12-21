@@ -107,6 +107,17 @@ class StatistikController extends Controller
         ])->values();
         $totalCount = $dataJenis->sum('jumlah');
 
+        // Statistik Status Keberlakuan PUU
+        $statusCounts = LegalDocument::selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $statusStats = [
+            'berlaku'       => (int) $statusCounts->get('Berlaku', 0),
+            'tidak_berlaku' => (int) $statusCounts->get('Tidak Berlaku', 0),
+            'dicabut'       => (int) $statusCounts->get('Dicabut', 0),
+        ];
+
         // Statistik Pengunjung & Pembaca Portal
         $visitorStats = Cache::remember('portal.visitor_stats', 60, function () {
             $today = now()->toDateString();
@@ -159,6 +170,7 @@ class StatistikController extends Controller
             'dataPie'      => $processedDataPie,
             'total'        => $totalCount,
             'ikmScore'     => $ikmScore,
+            'statusStats'  => $statusStats,
             'visitorStats' => $visitorStats,
         ];
     }

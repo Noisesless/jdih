@@ -16,6 +16,10 @@ import {
     Globe,
     BookOpen,
     Activity,
+    Scale,
+    CheckCircle2,
+    AlertCircle,
+    Ban,
 } from 'lucide-react';
 import {
     BarChart,
@@ -42,12 +46,19 @@ interface VisitorStats {
     online: number;
 }
 
+interface StatusStats {
+    berlaku: number;
+    tidak_berlaku: number;
+    dicabut: number;
+}
+
 interface Props {
     dataJenis: any[];
     dataTahun: any[];
     dataPie: any[];
     total: number;
     ikmScore: number;
+    statusStats?: StatusStats;
     visitorStats?: VisitorStats;
 }
 
@@ -75,8 +86,46 @@ export default function Statistik({
     dataPie = [],
     total = 0,
     ikmScore = 0,
+    statusStats,
     visitorStats,
 }: Props) {
+    const statusTotal =
+        (statusStats?.berlaku ?? 0) +
+        (statusStats?.tidak_berlaku ?? 0) +
+        (statusStats?.dicabut ?? 0);
+
+    const statusItems = [
+        {
+            label: 'Berlaku',
+            value: statusStats?.berlaku ?? 0,
+            href: '/katalog?status=Berlaku',
+            icon: CheckCircle2,
+            iconBg: 'bg-emerald-100/70',
+            iconColor: 'text-emerald-700',
+            borderHover: 'hover:border-emerald-300',
+            badgeBg: 'bg-emerald-50 text-emerald-700',
+        },
+        {
+            label: 'Tidak Berlaku',
+            value: statusStats?.tidak_berlaku ?? 0,
+            href: '/katalog?status=Tidak+Berlaku',
+            icon: AlertCircle,
+            iconBg: 'bg-amber-100/70',
+            iconColor: 'text-amber-700',
+            borderHover: 'hover:border-amber-300',
+            badgeBg: 'bg-amber-50 text-amber-700',
+        },
+        {
+            label: 'Dicabut',
+            value: statusStats?.dicabut ?? 0,
+            href: '/katalog?status=Dicabut',
+            icon: Ban,
+            iconBg: 'bg-rose-100/70',
+            iconColor: 'text-rose-700',
+            borderHover: 'hover:border-rose-300',
+            badgeBg: 'bg-rose-50 text-rose-700',
+        },
+    ];
     // Memastikan fallback aman untuk properti short dan name
     const safeDataJenis = useMemo(() => {
         return (dataJenis || []).map((item) => ({
@@ -153,6 +202,52 @@ export default function Statistik({
                                 </div>
                             </div>
                         ))}
+                    </div>
+
+                    {/* Card Status Keberlakuan PUU */}
+                    <div className="bg-white border border-slate-200 p-6 lg:p-8 shadow-xs">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                            <div className="flex items-center gap-3.5">
+                                <div className="h-11 w-11 bg-teal-50 rounded-xl flex items-center justify-center shrink-0">
+                                    <Scale className="h-6 w-6 text-[#0d9488]" />
+                                </div>
+                                <div>
+                                    <h3 className="text-base font-black text-slate-900 tracking-tight">
+                                        Status Keberlakuan PUU
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6">
+                            {statusItems.map((item) => {
+                                const pct = statusTotal > 0 ? ((item.value / statusTotal) * 100).toFixed(1) : '0.0';
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={item.href}
+                                        className={`bg-slate-50/70 border border-slate-200/80 ${item.borderHover} p-5 rounded-xl flex items-center justify-between gap-4 transition-colors group`}
+                                    >
+                                        <div className="flex items-center gap-4">
+                                            <div className={`h-12 w-12 ${item.iconBg} rounded-xl flex items-center justify-center shrink-0`}>
+                                                <item.icon className={`h-6 w-6 ${item.iconColor}`} />
+                                            </div>
+                                            <div>
+                                                <p className="text-2xl font-black text-slate-900 leading-tight">
+                                                    {item.value.toLocaleString('id-ID')}
+                                                </p>
+                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+                                                    {item.label}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${item.badgeBg} shrink-0`}>
+                                            {pct}%
+                                        </span>
+                                    </Link>
+                                );
+                            })}
+                        </div>
                     </div>
 
                     {/* Card Pengunjung */}
