@@ -23,6 +23,8 @@ Dokumen analisis dependensi berkas penting pada codebase JDIH Kabupaten Banjarne
 | `app/Http/Controllers/Api/JdihIntegrasiController.php` | LegalDocument, LegalDecision, Category, Cache, Storage | `routes/web.php` (`/integrasi/`, `/main/integrasi/`), `LegalDocument`/`LegalDecision`/`Category` cache hooks | Sedang-Tinggi (Integrasi JDIHN) |
 | `app/Models/LegalDecision.php` | Storage, LogsActivity, JdihIntegrasiController | `LegalDecisionResource`, `DetailPutusan.tsx`, `/integrasi/` | Sedang (Putusan) |
 | `app/Filament/Resources/LegalDecisions/Schemas/LegalDecisionForm.php` | LegalDecision Model, Filament Schemas | `LegalDecisionResource` (`/admin/legal-decisions`) | Sedang (Admin Putusan) |
+| `app/Http/Controllers/StatistikController.php` | Category, LegalDecision, LegalDocument, CommunitySatisfaction, Cache | `routes/web.php` (`/statistik`, `/mobile/statistik`) — aman `route:cache` | Sedang (Statistik) |
+| `app/Filament/Resources/LegalDocuments/RelationManagers/RelatedDocumentsRelationManager.php` | LegalDocument (self-referencing pivot), Filament Select | `LegalDocumentResource` (`/admin/legal-documents`) | Sedang (Relasi Dokumen) |
 | `app/Http/Controllers/CommentController.php` | Comment Model, LegalDocument | Routes Web, Frontend Form | Sedang (Komentar Katalog) |
 | `app/Filament/Resources/LegalDocumentResource.php` | LegalDocument, Filament Form/Table | Panel Admin Kurasi | Tinggi |
 | `resources/js/Layouts/AppLayout.jsx` | React, Inertia | Seluruh Halaman Public Frontend | Tinggi |
